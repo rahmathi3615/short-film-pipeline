@@ -1,0 +1,15 @@
+{
+  "title": "Short Film 9:16",
+  "target_duration_sec": 61,
+  "resolution": [1080, 1920],
+  "fps": 30,
+  "voiceover": "voiceover.mp3",
+  "bgm": "bgm.mp3",
+  "shots": [
+    {
+      "id": 1,
+      "duration": 10,
+      "narration": "Pembuka adegan utama."
+    }
+  ]
+}
