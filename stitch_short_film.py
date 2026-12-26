@@ -39,12 +39,13 @@ def main() -> None:
     build_srt(manifest, srt_path)
 
     video_raw = work_dir / "video_9x16.mp4"
-    run_ffmpeg([
-        "-f", "lavfi",
-        "-i", f"color=c=0x111827:s={width}x{height}:r={fps}:d={duration}",
-        "-c:v", "libx264", "-pix_fmt", "yuv420p",
-        str(video_raw),
-    ])
+    if not video_raw.exists():
+        run_ffmpeg([
+            "-f", "lavfi",
+            "-i", f"color=c=0x111827:s={width}x{height}:r={fps}:d={duration}",
+            "-c:v", "libx264", "-pix_fmt", "yuv420p",
+            str(video_raw),
+        ])
 
     vo = Path(manifest.get("voiceover", "voiceover.mp3"))
     bgm = Path(manifest.get("bgm", "bgm.mp3"))
@@ -52,18 +53,18 @@ def main() -> None:
 
     if vo.exists() and bgm.exists():
         filter_complex = (
-            "[1:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo[vo];"
-            "[2:a]aloop=loop=-1:size=2e+09,aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo[bgm];"
-            "[bgm][vo]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=250:makeup=1[ducked];"
-            "[vo][ducked]amix=inputs=2:duration=first:weights=1.2 0.7[mix];"
-            "[mix]loudnorm=I=-16:TP=-1.5:LRA=11[aout]"
+            "[1:a]aresample=48000,aformat=channel_layouts=stereo,asplit=2[vo_main][vo_sc];"
+            "[2:a]aresample=48000,aformat=channel_layouts=stereo[bgm_s];"
+            "[bgm_s][vo_sc]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=250:makeup=1[ducked];"
+            "[vo_main][ducked]amix=inputs=2:duration=first:weights=1.2 0.7:normalize=0[mix];"
+            "[mix]loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000[aout]"
         )
         run_ffmpeg([
             "-i", str(video_raw),
             "-i", str(vo),
             "-i", str(bgm),
             "-filter_complex", filter_complex,
-            "-map", "0:v", "-map", "[aout]",
+            "-map", "0:v:0", "-map", "[aout]",
             "-t", str(duration),
             "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
             str(out_final),
