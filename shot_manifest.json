@@ -1,15 +1,15 @@
 {
-  "title": "Short Film 9:16",
-  "target_duration_sec": 61,
+  "title": "Short Film 9x16",
   "resolution": [1080, 1920],
   "fps": 30,
+  "target_duration_sec": 61,
   "voiceover": "voiceover.mp3",
   "bgm": "bgm.mp3",
   "shots": [
-    {
-      "id": 1,
-      "duration": 10,
-      "narration": "Pembuka adegan utama."
-    }
+    { "id": 1, "duration": 10, "narration": "Pembuka: atmosfer malam dan titik awal cerita." },
+    { "id": 2, "duration": 12, "narration": "Konflik muncul saat jejak pertama ditemukan." },
+    { "id": 3, "duration": 15, "narration": "Ketegangan memuncak di lorong sempit." },
+    { "id": 4, "duration": 14, "narration": "Keputusan besar diambil sebelum fajar." },
+    { "id": 5, "duration": 10, "narration": "Penutup: gema akhir yang menggantung." }
   ]
 }
